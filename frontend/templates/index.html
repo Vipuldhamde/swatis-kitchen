@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Swati's Kitchen — Order Fresh Food Online</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+<link rel="stylesheet" href="/static/css/main.css">
+</head>
+<body>
+
+<!-- ── Navigation ──────────────────────────────────────── -->
+<nav class="nav" id="main-nav">
+  <div class="logo">Swati's<span>Kitchen</span></div>
+  <div class="nav-location">
+    <i class="ti ti-map-pin"></i>
+    <span class="loc-text">Nagpur, Maharashtra</span>
+    <i class="ti ti-chevron-down" style="font-size:12px;color:var(--muted)"></i>
+  </div>
+  <div class="nav-links">
+    <button class="nav-link active" data-page="menu" onclick="showPage('menu',this)">🍽️ Menu</button>
+    <button class="nav-link" data-page="track" onclick="showPage('track',this)">📦 Track Order</button>
+  </div>
+  <div class="nav-actions">
+    <button class="icon-btn" id="chat-toggle-btn" title="Chat with SwatiBot">
+      <i class="ti ti-message-circle"></i>
+    </button>
+    <button class="cart-btn" id="cart-toggle-btn">
+      <i class="ti ti-shopping-cart"></i>
+      <span class="cart-badge" id="cart-badge">0</span>
+      <span id="cart-total-nav" style="font-size:13px">₹0</span>
+    </button>
+    <button class="btn-outline-sm" id="auth-btn">Sign In</button>
+    <div class="user-menu hidden" id="user-menu">
+      <span id="user-name" style="font-size:13px;font-weight:600"></span>
+      <button class="btn-link" id="logout-btn">Sign out</button>
+    </div>
+  </div>
+</nav>
+
+<!-- ── Pages ───────────────────────────────────────────── -->
+<main>
+
+  <!-- MENU PAGE -->
+  <div class="page active" id="page-menu">
+
+    <!-- Hero -->
+    <section class="hero">
+      <div class="hero-inner">
+        <div class="hero-content">
+          <div class="hero-badge">⚡ Free delivery above ₹499 · 30–45 min</div>
+          <h1>Pure Veg, Ghar ka Swad,<br><em>delivered with love 🙏</em></h1>
+          <p>100% Pure Vegetarian — Maharashtrian thali, South Indian breakfast, street food, namkeen and fresh juices. Never frozen, always dil se banaaya!</p>
+          <div class="hero-actions">
+            <button class="btn-primary" onclick="document.getElementById('menu-section').scrollIntoView({behavior:'smooth'})">
+              <i class="ti ti-arrow-down"></i> Order Now
+            </button>
+            <button class="btn-ghost" onclick="showPage('track', document.querySelector('[data-page=track]'))">
+              <i class="ti ti-map-pin"></i> Track Order
+            </button>
+          </div>
+          <div class="hero-stats">
+            <div class="hero-stat"><span class="val">4.9★</span><span class="lbl">Rating</span></div>
+            <div class="hero-stat"><span class="val">25 min</span><span class="lbl">Avg delivery</span></div>
+            <div class="hero-stat"><span class="val">1000+</span><span class="lbl">Happy customers</span></div>
+          </div>
+        </div>
+        <div class="hero-food-imgs">
+          <div class="hero-food-img">🍛</div>
+          <div class="hero-food-img">🍕</div>
+          <div class="hero-food-img">🍮</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Search -->
+    <div class="search-section">
+      <div class="search-inner">
+        <div class="search-wrap">
+          <div class="search-box">
+            <i class="ti ti-search"></i>
+            <input type="text" id="search-input" placeholder="Search for dishes, cuisines…" oninput="filterMenu()">
+          </div>
+        </div>
+        <div class="filter-pills" id="filter-bar">
+          <button class="pill active" data-filter="all" onclick="setFilter('all',this)">🍽️ All</button>
+          <!-- JS adds more -->
+        </div>
+      </div>
+    </div>
+
+    <!-- Promo banners -->
+    <div class="promo-section">
+      <div class="promo-scroll" id="promo-scroll">
+        <!-- JS populated from offers API -->
+      </div>
+    </div>
+
+    <!-- Category icons -->
+    <div class="category-section">
+      <div class="cat-scroll" id="cat-scroll">
+        <!-- JS populated -->
+      </div>
+    </div>
+
+    <!-- Offer code -->
+    <div class="offer-code-section">
+      <div class="offer-input-wrap">
+        <input type="text" id="offer-code-input" placeholder="🏷️ Enter promo code (e.g. SWATI20, NAGPUR10)" class="offer-input">
+        <button class="btn-apply" onclick="applyOfferCode()">Apply</button>
+      </div>
+      <div id="offer-message" class="offer-message"></div>
+    </div>
+
+    <!-- Menu grid -->
+    <section id="menu-section" class="menu-section">
+      <div class="section-header">
+        <h2>Our Menu</h2>
+        <span class="results-count" id="results-count"></span>
+      </div>
+      <div class="menu-grid" id="menu-grid">
+        <!-- Skeleton placeholders -->
+        <div class="skeleton-card"><div class="skeleton" style="height:180px"></div><div style="padding:14px"><div class="skeleton" style="height:16px;width:60%;margin-bottom:8px"></div><div class="skeleton" style="height:12px;width:85%;margin-bottom:8px"></div><div class="skeleton" style="height:32px;width:40%"></div></div></div>
+        <div class="skeleton-card"><div class="skeleton" style="height:180px"></div><div style="padding:14px"><div class="skeleton" style="height:16px;width:60%;margin-bottom:8px"></div><div class="skeleton" style="height:12px;width:85%;margin-bottom:8px"></div><div class="skeleton" style="height:32px;width:40%"></div></div></div>
+        <div class="skeleton-card"><div class="skeleton" style="height:180px"></div><div style="padding:14px"><div class="skeleton" style="height:16px;width:60%;margin-bottom:8px"></div><div class="skeleton" style="height:12px;width:85%;margin-bottom:8px"></div><div class="skeleton" style="height:32px;width:40%"></div></div></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- TRACK PAGE -->
+  <div class="page" id="page-track">
+    <div class="page-inner">
+      <h2 class="page-title">Track Your Order</h2>
+      <div class="track-lookup">
+        <input type="text" id="order-lookup" placeholder="Enter order number (EMB-XXXX)" class="text-input">
+        <button class="btn-primary" onclick="trackOrder()">Track</button>
+      </div>
+      <div id="track-result"></div>
+    </div>
+  </div>
+</main>
+
+<!-- ── Cart Drawer ──────────────────────────────────────── -->
+<div class="drawer-overlay" id="drawer-overlay" onclick="closeCart()"></div>
+<div class="cart-drawer" id="cart-drawer">
+  <div class="cart-header">
+    <h3>🛒 Your Order</h3>
+    <button class="icon-btn" onclick="closeCart()"><i class="ti ti-x"></i></button>
+  </div>
+  <div class="cart-items" id="cart-items">
+    <div class="cart-empty">
+      <div class="empty-icon">🛒</div>
+      <p>Your cart is empty</p>
+      <p style="font-size:13px;margin-top:8px">Add some delicious dishes!</p>
+    </div>
+  </div>
+  <div class="cart-footer" id="cart-footer" style="display:none">
+    <div class="cart-summary">
+      <div class="cart-row"><span>Subtotal</span><span id="cart-subtotal">₹0</span></div>
+      <div class="cart-row" id="discount-row" style="display:none;color:var(--green)"><span>Discount 🎉</span><span id="cart-discount">-₹0</span></div>
+      <div class="cart-row"><span>Delivery</span><span id="cart-delivery">€2.99</span></div>
+      <div class="cart-row total"><span>Total</span><span id="cart-total">₹0</span></div>
+    </div>
+    <div id="address-section" style="margin-bottom:12px">
+      <div class="form-group">
+        <label style="font-size:12px;font-weight:600;color:var(--muted);display:block;margin-bottom:6px">DELIVERY ADDRESS</label>
+        <textarea id="delivery-address" class="text-input" rows="2" placeholder="Enter your Nagpur delivery address…" style="width:100%;resize:none"></textarea>
+      </div>
+    </div>
+    <button class="btn-primary w-full" onclick="placeOrder()" style="justify-content:center">
+      <i class="ti ti-check"></i> Place Order
+    </button>
+  </div>
+</div>
+
+<!-- ── Chat ─────────────────────────────────────────────── -->
+<div class="chat-bubble" id="chat-bubble">
+  <i class="ti ti-message-circle"></i>
+</div>
+<div class="chat-panel" id="chat-panel">
+  <div class="chat-header">
+    <div class="chat-avatar">👩‍🍳</div>
+    <div>
+      <div class="chat-name">SwatiBot</div>
+      <div class="chat-status">Always here to help · Online</div>
+    </div>
+    <button id="chat-close-btn" style="margin-left:auto;background:none;border:none;color:rgba(255,255,255,.7);cursor:pointer;font-size:20px;padding:4px"><i class="ti ti-x"></i></button>
+  </div>
+  <div class="chat-messages" id="chat-messages">
+    <div class="msg-row">
+      <div class="msg-bubble">Hi! I'm SwatiBot 👩‍🍳 I can help with our menu, allergens, delivery info, and current deals. What can I get for you?</div>
+    </div>
+  </div>
+  <div class="chat-quick-chips">
+    <button class="quick-chip" onclick="showOffersInChat()">🏷️ Offers</button>
+    <button class="quick-chip" onclick="showPopularInChat()">🔥 Popular</button>
+    <button class="quick-chip" onclick="askBot('Tell me about your thali options')">🍽️ Thali</button>
+    <button class="quick-chip" onclick="askBot('What juices and healthy options do you have?')">🥤 Juices</button>
+    <button class="quick-chip" onclick="askBot('What time do you deliver and what are your hours?')">⏰ Hours</button>
+  </div>
+  <div class="chat-input-row">
+    <input type="text" id="chat-input" placeholder="Ask me anything…" class="chat-input-field">
+    <button class="chat-send-btn" id="chat-send-btn"><i class="ti ti-send"></i></button>
+  </div>
+</div>
+
+<!-- ── Auth Modal ───────────────────────────────────────── -->
+<div class="modal-overlay hidden" id="auth-modal-overlay" onclick="closeAuthModal()"></div>
+<div class="modal hidden" id="auth-modal">
+  <div class="modal-header">
+    <h3 id="auth-modal-title">Sign In</h3>
+    <button class="icon-btn" onclick="closeAuthModal()"><i class="ti ti-x"></i></button>
+  </div>
+
+  <!-- Step 1: Login / Register -->
+  <div class="modal-step active" id="step-auth">
+    <div id="auth-modal-body">
+      <div class="form-group">
+        <label>Email</label>
+        <input type="email" id="auth-email" class="text-input" placeholder="your@email.com" style="width:100%">
+      </div>
+      <div id="auth-password-group" class="form-group">
+        <label>Password</label>
+        <input type="password" id="auth-password" class="text-input" placeholder="Password" style="width:100%">
+      </div>
+      <div class="forgot-link" id="forgot-link-wrap">
+        <a href="#" onclick="showForgotStep()">Forgot password?</a>
+      </div>
+      <div id="auth-register-fields" class="hidden">
+        <div class="form-group">
+          <label>Full Name</label>
+          <input type="text" id="auth-name" class="text-input" placeholder="Your name" style="width:100%">
+        </div>
+      </div>
+      <div id="auth-error" class="error-msg hidden"></div>
+      <button class="btn-primary w-full" onclick="submitAuth()" style="justify-content:center">Sign In</button>
+      <p class="auth-switch">Don't have an account? <a href="#" onclick="toggleAuthMode()">Register</a></p>
+    </div>
+  </div>
+
+  <!-- Step 2: Forgot — enter email -->
+  <div class="modal-step" id="step-forgot">
+    <p style="font-size:14px;color:var(--muted);margin-bottom:16px">Enter your email and we'll send you a 6-digit OTP to reset your password.</p>
+    <div class="form-group">
+      <label>Email Address</label>
+      <input type="email" id="forgot-email" class="text-input" placeholder="your@email.com" style="width:100%">
+    </div>
+    <div id="forgot-error" class="error-msg hidden"></div>
+    <button class="btn-primary w-full" onclick="sendOTP()" style="justify-content:center">Send OTP</button>
+    <p class="auth-switch"><a href="#" onclick="showAuthStep()">← Back to Sign In</a></p>
+  </div>
+
+  <!-- Step 3: Enter OTP -->
+  <div class="modal-step" id="step-otp">
+    <p style="font-size:14px;color:var(--muted);margin-bottom:8px">Enter the 6-digit OTP sent to <strong id="otp-email-display"></strong></p>
+    <div id="dev-otp-hint" class="dev-hint hidden">🛠️ Dev mode — OTP: <strong id="dev-otp-val"></strong></div>
+    <div class="otp-inputs">
+      <input class="otp-input" maxlength="1" id="otp-0" oninput="otpMove(0)" onkeydown="otpBack(0,event)">
+      <input class="otp-input" maxlength="1" id="otp-1" oninput="otpMove(1)" onkeydown="otpBack(1,event)">
+      <input class="otp-input" maxlength="1" id="otp-2" oninput="otpMove(2)" onkeydown="otpBack(2,event)">
+      <input class="otp-input" maxlength="1" id="otp-3" oninput="otpMove(3)" onkeydown="otpBack(3,event)">
+      <input class="otp-input" maxlength="1" id="otp-4" oninput="otpMove(4)" onkeydown="otpBack(4,event)">
+      <input class="otp-input" maxlength="1" id="otp-5" oninput="otpMove(5)" onkeydown="otpBack(5,event)">
+    </div>
+    <div id="otp-error" class="error-msg hidden"></div>
+    <button class="btn-primary w-full" onclick="verifyOTP()" style="justify-content:center">Verify OTP</button>
+    <p class="auth-switch"><a href="#" onclick="showForgotStep()">Resend OTP</a></p>
+  </div>
+
+  <!-- Step 4: New password -->
+  <div class="modal-step" id="step-newpw">
+    <div class="success-msg">✓ OTP verified! Set your new password.</div>
+    <div class="form-group">
+      <label>New Password</label>
+      <input type="password" id="new-password" class="text-input" placeholder="Min 6 characters" style="width:100%">
+    </div>
+    <div class="form-group">
+      <label>Confirm Password</label>
+      <input type="password" id="confirm-password" class="text-input" placeholder="Repeat password" style="width:100%">
+    </div>
+    <div id="newpw-error" class="error-msg hidden"></div>
+    <button class="btn-primary w-full" onclick="resetPassword()" style="justify-content:center">Reset Password</button>
+  </div>
+</div>
+
+<!-- ── Toast ─────────────────────────────────────────────── -->
+<div class="toast" id="toast"></div>
+
+<script src="/static/js/app.js"></script>
+</body>
+</html>
